@@ -56,6 +56,15 @@ TBN需要在手机上安装Bark (iOS)、NotifyMe (安卓)
 使用微信登录Oauth后，获取SendKey, 并粘贴至TBN中使用。
 [https://sc3.ft07.com/sendkey](https://sc3.ft07.com/sendkey)
 
+如当前网络无法直连 Server酱3，可启用 `Server酱3 使用代理`：
+
+- `代理协议`：按代理服务商提供的信息选择 HTTP、HTTPS 或 SOCKS5。
+- `代理地址`：只填写代理服务器的域名或 IP，不要填写 `http://` 等协议前缀。
+- `代理端口`：填写代理服务商提供的端口，范围为 1-65535。
+- `代理用户名/密码`：代理不需要认证时留空。
+
+该代理仅用于 Server酱3，Bark 与 NotifyMe 保持直连。代理密码保存在 Dalamud 的插件配置中。
+
 ## 规则管理
 
 - 支持新增、删除、右键编辑规则

@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace TargetBarkNotifier;
 
-public sealed class PushService
+public sealed class PushService : IDisposable
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
+    private static readonly HttpClient DirectHttp = new() { Timeout = TimeSpan.FromSeconds(30) };
     private const int MaxRetries = 5;
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(30);
 
@@ -22,6 +22,10 @@ public sealed class PushService
     private bool barkMissingTokenNotified;
     private bool notifyMeMissingUuidNotified;
     private bool serverChan3MissingKeyNotified;
+    private readonly object proxyClientLock = new();
+    private readonly List<HttpClient> serverChan3ProxyClients = [];
+    private HttpClient? serverChan3ProxyHttp;
+    private ServerChan3ProxySettings? activeProxySettings;
 
     public PushService(IPluginLog log, IChatGui chatGui, Configuration configuration, Action<NotificationRecord> recordWriter, Func<string, string> placeholderResolver)
     {
@@ -81,7 +85,7 @@ public sealed class PushService
         }
     }
 
-    private static async Task<SendResult> SendWithRetryAsync(PushTarget target, string title, string content)
+    private async Task<SendResult> SendWithRetryAsync(PushTarget target, string title, string content)
     {
         for (var attempt = 0; attempt <= MaxRetries; attempt++)
         {
@@ -92,15 +96,19 @@ public sealed class PushService
 
             try
             {
+                var (http, proxyError) = GetHttpClient(target);
+                if (proxyError != null)
+                    return new SendResult(false, proxyError, null, sentContent, url);
+
                 HttpResponseMessage response;
                 if (isPost && !string.IsNullOrEmpty(postData))
                 {
                     using var requestContent = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");
-                    response = await Http.PostAsync(url, requestContent).ConfigureAwait(false);
+                    response = await http.PostAsync(url, requestContent).ConfigureAwait(false);
                 }
                 else
                 {
-                    response = await Http.GetAsync(url).ConfigureAwait(false);
+                    response = await http.GetAsync(url).ConfigureAwait(false);
                 }
 
                 using (response)
@@ -146,6 +154,32 @@ public sealed class PushService
         }
 
         return new SendResult(false, "未知错误", null, content, string.Empty);
+    }
+
+    private (HttpClient Http, string? Error) GetHttpClient(PushTarget target)
+    {
+        if (target.Provider != "ServerChan3" || !configuration.EnableServerChan3Proxy)
+            return (DirectHttp, null);
+
+        var (settings, error) = ServerChan3ProxySettingsParser.Parse(
+            configuration.ServerChan3ProxyScheme,
+            configuration.ServerChan3ProxyHost,
+            configuration.ServerChan3ProxyPort,
+            configuration.ServerChan3ProxyUsername,
+            configuration.ServerChan3ProxyPassword);
+        if (settings == null)
+            return (DirectHttp, error);
+
+        lock (proxyClientLock)
+        {
+            if (serverChan3ProxyHttp != null && settings == activeProxySettings)
+                return (serverChan3ProxyHttp, null);
+
+            serverChan3ProxyHttp = settings.CreateHttpClient();
+            serverChan3ProxyClients.Add(serverChan3ProxyHttp);
+            activeProxySettings = settings;
+            return (serverChan3ProxyHttp, null);
+        }
     }
 
     private static (string Url, bool IsPost, string? PostData) BuildUrl(PushTarget target, string title, string content)
@@ -284,6 +318,18 @@ public sealed class PushService
             }
         }
         return $"https://sctapi.ftqq.com/{key}.send";
+    }
+
+    public void Dispose()
+    {
+        lock (proxyClientLock)
+        {
+            foreach (var http in serverChan3ProxyClients)
+                http.Dispose();
+            serverChan3ProxyClients.Clear();
+            serverChan3ProxyHttp = null;
+            activeProxySettings = null;
+        }
     }
 
     private sealed class PushTarget

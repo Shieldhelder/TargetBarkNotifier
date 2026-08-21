@@ -20,6 +20,12 @@ public class Configuration : IPluginConfiguration
     public string BarkToken { get; set; } = string.Empty;
     public string NotifyMeUuid { get; set; } = string.Empty;
     public string ServerChan3Key { get; set; } = string.Empty;
+    public bool EnableServerChan3Proxy { get; set; } = false;
+    public string ServerChan3ProxyScheme { get; set; } = "http";
+    public string ServerChan3ProxyHost { get; set; } = string.Empty;
+    public int ServerChan3ProxyPort { get; set; } = 8080;
+    public string ServerChan3ProxyUsername { get; set; } = string.Empty;
+    public string ServerChan3ProxyPassword { get; set; } = string.Empty;
     public string PushPrefix { get; set; } = string.Empty;
     public int PushPrefixLocation { get; set; } = 0;
     public bool EnableOfflineMonitor { get; set; } = false;

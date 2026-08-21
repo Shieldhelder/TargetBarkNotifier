@@ -1141,6 +1141,7 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.Draw -= DrawUi;
         PluginInterface.UiBuilder.OpenMainUi -= OpenUi;
         PluginInterface.UiBuilder.OpenConfigUi -= OpenUi;
+        pushService.Dispose();
         ttsService.Dispose();
         monitorClient.Dispose();
         windowSystem.RemoveAllWindows();
