@@ -341,7 +341,7 @@ public sealed partial class MainWindow
             return;
 
         ImGui.SetNextWindowSize(new Vector2(900, 620), ImGuiCond.FirstUseEver);
-        if (!ImGui.Begin("规则设置 Debug", ref showRulesDebugWindow, ImGuiWindowFlags.NoCollapse))
+        if (!ImGui.Begin("规则设置 Debug", ref showRulesDebugWindow))
         {
             ImGui.End();
             return;

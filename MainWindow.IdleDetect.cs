@@ -132,7 +132,7 @@ public sealed partial class MainWindow
             return;
 
         ImGui.SetNextWindowSize(new Vector2(550, 450), ImGuiCond.FirstUseEver);
-        if (!ImGui.Begin("静止检测调试", ref showIdleDetectDebugWindow, ImGuiWindowFlags.NoCollapse))
+        if (!ImGui.Begin("静止检测调试", ref showIdleDetectDebugWindow))
         {
             ImGui.End();
             return;

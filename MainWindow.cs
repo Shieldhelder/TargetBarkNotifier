@@ -37,7 +37,7 @@ public sealed partial class MainWindow : Window, IDisposable
     private readonly object monitorLogLock = new();
 
     public MainWindow(Plugin plugin)
-        : base("TargetBarkNotifier", ImGuiWindowFlags.NoCollapse)
+        : base("TargetBarkNotifier")
     {
         this.plugin = plugin;
         Size = new Vector2(860, 680);
@@ -176,7 +176,7 @@ public sealed partial class MainWindow : Window, IDisposable
             return;
 
         ImGui.SetNextWindowSize(new Vector2(900, 640), ImGuiCond.FirstUseEver);
-        if (!ImGui.Begin("掉线监控扫描结果", ref showOfflineScanWindow, ImGuiWindowFlags.NoCollapse))
+        if (!ImGui.Begin("掉线监控扫描结果", ref showOfflineScanWindow))
         {
             ImGui.End();
             return;
